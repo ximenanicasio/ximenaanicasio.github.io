@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Integrales</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@latest/nerdamer.core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@latest/Algebra.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@latest/Calculus.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@latest/Solve.js"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+}
+
+header{
+    background:#1e293b;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 0 15px rgba(0,0,0,.4);
+}
+
+header h1{
+    font-size:2rem;
+    color:#38bdf8;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    min-height:100vh;
+}
+
+.sidebar{
+    background:#111827;
+    padding:20px;
+    border-right:2px solid #1e293b;
+}
+
+.sidebar h2{
+    margin-bottom:20px;
+    color:#38bdf8;
+}
+
+.menu-btn{
+    width:100%;
+    margin-bottom:10px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#1e293b;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+    font-size:15px;
+}
+
+.menu-btn:hover{
+    background:#38bdf8;
+    transform:scale(1.03);
+}
+
+.main{
+    padding:30px;
+}
+
+.card{
+    background:#1e293b;
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:25px;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#38bdf8;
+}
+
+.input-box{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+    margin-bottom:20px;
+    background:#0f172a;
+    color:white;
+}
+
+.keyboard{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.key{
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#334155;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+    font-size:16px;
+}
+
+.key:hover{
+    background:#38bdf8;
+}
+
+.action-buttons{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.solve-btn, .clear-btn{
+    padding:15px 25px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.solve-btn{
+    background:#22c55e;
+    color:white;
+}
+
+.solve-btn:hover{
+    background:#16a34a;
+}
+
+.clear-btn{
+    background:#ef4444;
+    color:white;
+}
+
+.clear-btn:hover{
+    background:#dc2626;
+}
+
+.result-box{
+    background:#0f172a;
+    padding:20px;
+    border-radius:15px;
+    overflow:auto;
+}
+
+.step{
+    margin-bottom:15px;
+    padding:15px;
+    background:#111827;
+    border-left:5px solid #38bdf8;
+    border-radius:10px;
+}
+
+.footer{
+    text-align:center;
+    padding:20px;
+    color:#94a3b8;
+}
+
+@media(max-width:900px){
+    .container{
+        grid-template-columns:1fr;
+    }
+
+    .sidebar{
+        border-right:none;
+        border-bottom:2px solid #1e293b;
+    }
+
+    .keyboard{
+        grid-template-columns:repeat(4,1fr);
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📘 Calculadora de Integrales</h1>
+    <p>Resolución paso a paso con resultados correctos</p>
+</header>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <h2>📚 Menú de Integrales</h2>
+
+        <button class="menu-btn" onclick="setExample('x^2')">Integral Algebraica</button>
+        <button class="menu-btn" onclick="setExample('sin(x)')">Integral de Seno</button>
+        <button class="menu-btn" onclick="setExample('cos(x)')">Integral de Coseno</button>
+        <button class="menu-btn" onclick="setExample('tan(x)')">Integral de Tangente</button>
+        <button class="menu-btn" onclick="setExample('ln(x)')">Integral Logarítmica</button>
+        <button class="menu-btn" onclick="setExample('e^x')">Integral Exponencial</button>
+        <button class="menu-btn" onclick="setExample('x*cos(x)')">Integración por Partes</button>
+        <button class="menu-btn" onclick="setExample('(2*x)/(x^2+1)')">Sustitución</button>
+        <button class="menu-btn" onclick="setExample('1/(x^2-1)')">Fracciones Parciales</button>
+        <button class="menu-btn" onclick="setExample('1/sqrt(1-x^2)')">Trigonométrica</button>
+    </aside>
+
+    <main class="main">
+
+        <div class="card">
+            <h2>✍️ Ingresar Integral</h2>
+
+            <input type="text" id="integralInput" class="input-box" placeholder="Ejemplo: x^2, sin(x), e^x">
+
+            <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+                <input type="number" id="lowerLimit" class="input-box" placeholder="Límite inferior (opcional)">
+                <input type="number" id="upperLimit" class="input-box" placeholder="Límite superior (opcional)">
+            </div>
+
+            <div class="keyboard">
+                <button class="key" onclick="insertSymbol('x')">x</button>
+                <button class="key" onclick="insertSymbol('^')">^</button>
+                <button class="key" onclick="insertSymbol('+')">+</button>
+                <button class="key" onclick="insertSymbol('-')">-</button>
+                <button class="key" onclick="insertSymbol('*')">*</button>
+
+                <button class="key" onclick="insertSymbol('/')">/</button>
+                <button class="key" onclick="insertSymbol('sin(')">sin</button>
+                <button class="key" onclick="insertSymbol('cos(')">cos</button>
+                <button class="key" onclick="insertSymbol('tan(')">tan</button>
+                <button class="key" onclick="insertSymbol('ln(')">ln</button>
+
+                <button class="key" onclick="insertSymbol('sqrt(')">√</button>
+                <button class="key" onclick="insertSymbol('e^')">e^</button>
+                <button class="key" onclick="insertSymbol('(')">(</button>
+                <button class="key" onclick="insertSymbol(')')">)</button>
+                <button class="key" onclick="insertSymbol('pi')">π</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="solve-btn" onclick="solveIntegral()">Resolver Integral</button>
+                <button class="clear-btn" onclick="clearAll()">Limpiar</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧠 Procedimiento Matemático</h2>
+            <div id="steps" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>✅ Resultado Final</h2>
+            <div id="result" class="result-box"></div>
+        </div>
+
+    </main>
+</div>
+
+<div class="footer">
+    Calculadora de Integrales • PWA • HTML • JavaScript • MathJax
+</div>
+
+<script>
+function insertSymbol(symbol){
+    const input=document.getElementById('integralInput');
+    input.value+=symbol;
+    input.focus();
+}
+
+function setExample(example){
+    document.getElementById('integralInput').value=example;
+}
+
+function clearAll(){
+    document.getElementById('integralInput').value='';
+    document.getElementById('lowerLimit').value='';
+    document.getElementById('upperLimit').value='';
+    document.getElementById('steps').innerHTML='';
+    document.getElementById('result').innerHTML='';
+}
+
+function detectMethod(expr){
+
+    if(expr.includes('sin') || expr.includes('cos') || expr.includes('tan')){
+        return 'Integral trigonométrica';
+    }
+
+    if(expr.includes('ln')){
+        return 'Integral logarítmica';
+    }
+
+    if(expr.includes('e^')){
+        return 'Integral exponencial';
+    }
+
+    if(expr.includes('*')){
+        return 'Integración por partes o sustitución';
+    }
+
+    if(expr.includes('/')){
+        return 'Fracciones parciales o sustitución';
+    }
+
+    return 'Integración algebraica directa';
+}
+
+function solveIntegral(){
+
+    const expr=document.getElementById('integralInput').value.trim();
+    const lower=document.getElementById('lowerLimit').value;
+    const upper=document.getElementById('upperLimit').value;
+
+    const steps=document.getElementById('steps');
+    const result=document.getElementById('result');
+
+    steps.innerHTML='';
+    result.innerHTML='';
+
+    if(expr===''){
+        alert('Ingresa una integral válida');
+        return;
+    }
+
+    try{
+
+        const method=detectMethod(expr);
+
+        let stepHTML='';
+
+        stepHTML+=`
+        <div class="step">
+            <strong>1. Método detectado:</strong><br>
+            ${method}
+        </div>`;
+
+        stepHTML+=`
+        <div class="step">
+            <strong>2. Integral ingresada:</strong><br>
+            $$\\int ${expr} \\, dx$$
+        </div>`;
+
+        let integral;
+
+        if(lower!=='' && upper!==''){
+
+            const antiderivative=nerdamer.integrate(expr,'x').toString();
+
+            const upperEval=nerdamer(antiderivative,{x:upper}).evaluate().text();
+            const lowerEval=nerdamer(antiderivative,{x:lower}).evaluate().text();
+
+            integral=math.evaluate(`(${upperEval})-(${lowerEval})`);
+
+            stepHTML+=`
+            <div class="step">
+                <strong>3. Integral indefinida:</strong><br>
+                $$${antiderivative} + C$$
+            </div>`;
+
+            stepHTML+=`
+            <div class="step">
+                <strong>4. Evaluación con límites:</strong><br>
+                $$F(${upper}) - F(${lower})$$
+            </div>`;
+
+            result.innerHTML=`
+            <h3>Integral Definida</h3>
+            <p>$$\\int_{${lower}}^{${upper}} ${expr} \\, dx = ${integral}$$</p>
+            `;
+
+        }else{
+
+            integral=nerdamer.integrate(expr,'x').toString();
+
+            stepHTML+=`
+            <div class="step">
+                <strong>3. Desarrollo:</strong><br>
+                Se aplica el método detectado automáticamente.
+            </div>`;
+
+            stepHTML+=`
+            <div class="step">
+                <strong>4. Resultado simbólico:</strong><br>
+                $$${integral} + C$$
+            </div>`;
+
+            result.innerHTML=`
+            <h3>Integral Indefinida</h3>
+            <p>$$\\int ${expr} \\, dx = ${integral} + C$$</p>
+            `;
+        }
+
+        steps.innerHTML=stepHTML;
+
+        MathJax.typesetPromise();
+
+        saveHistory(expr);
+
+    }catch(error){
+
+        result.innerHTML=`
+        <div class="step" style="border-left:5px solid red;">
+            ❌ Error matemático detectado.<br><br>
+            Verifica:
+            <ul>
+                <li>Paréntesis correctos</li>
+                <li>Sintaxis válida</li>
+                <li>Funciones reconocidas</li>
+            </ul>
+        </div>`;
+    }
+}
+
+function saveHistory(expr){
+
+    let history=JSON.parse(localStorage.getItem('integralHistory')) || [];
+
+    history.unshift(expr);
+
+    if(history.length>10){
+        history.pop();
+    }
+
+    localStorage.setItem('integralHistory',JSON.stringify(history));
+}
+
+window.onload=function(){
+    console.log('Calculadora cargada correctamente');
+}
+</script>
+
+</body>
+</html>
